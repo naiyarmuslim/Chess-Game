@@ -1,0 +1,139 @@
+================================================================
+ANLEITUNG MITGLIED 1  —  BAUER (Pawn) + PawnTest
+================================================================
+Wichtig: Jeder Schritt in Teil C ist eine kleine Aufgabe, die DU selbst
+implementierst (15-45 Min). Committe nur Code, den du verstanden hast -
+die Bewertung ist eine EINZELbewertung deiner Commits. Als Nachschlagewerk
+bei Haengern: die Referenz-Implementierung des Teams (MoveGenerator).
+
+----------------------------------------------------------------
+TEIL A - SETUP (einmalig, ~20 Minuten)
+----------------------------------------------------------------
+A1  GitLab: Gruppenrepo oeffnen -> Button "Fork" -> eigener Namespace.
+A2  git clone <URL-DES-GRUPPENREPOS>
+    cd <projektordner>
+A3  git remote add fork <URL-DEINES-FORKS>
+    git remote -v        (origin = Gruppenrepo, fork = dein Testrepo)
+A4  git config user.name  "Vorname Nachname"    << EXAKT wie in team.csv!
+    git config user.email "vorname.nachname@informatik.hs-fulda.de"
+A5  Eclipse: File -> Import -> Maven -> Existing Maven Projects -> Ordner.
+    (Ohne Maven-Plugin: src/main/java UND src/test/java als getrennte
+    Source Folders anlegen: Rechtsklick -> Build Path -> Use as Source Folder)
+A6  Probelauf: Rechtsklick javachess.controller.GameController
+    -> Run As -> Java Application. Fenster mit Brett muss sich oeffnen.
+A7  team.csv: eigene Zeile "Vorname Nachname, fdai...." ergaenzen und als
+    ersten eigenen Commit pushen (Reihenfolge im Gruppenchat absprechen).
+
+----------------------------------------------------------------
+DER PUSH-ZYKLUS  (nach JEDEM Schritt in Teil C!)
+----------------------------------------------------------------
+    git add <geaenderte Dateien>
+    git commit -m "<Message aus dem Schritt>"
+    git push fork <branch>        # 1) Fork: Pipeline abwarten
+    git push origin <branch>      # 2) gruen? -> Gruppenrepo (zaehlt!)
+Rote Fork-Pipeline: reparieren -> git commit --amend
+    -> git push --force-with-lease fork <branch>   (NIE --force auf origin!)
+
+----------------------------------------------------------------
+TEIL B - DEINE DATEIEN (exklusiv - alles andere ist TABU!)
+----------------------------------------------------------------
+  src/main/java/javachess/gameobjects/Pawn.java
+  src/test/java/javachess/test/pawn/PawnTest.java   (legst du an)
+Eingefrorenes API: Signaturen von Piece/Board/Move NICHT aendern
+(bei Bedarf: erst Gruppenchat). Nuetzlich fuer dich:
+  isEmpty(r,c), isEnemy(r,c), isInside(r,c)          (geerbt von Piece)
+  board.getEnPassantRow()/-Col()                     (Ziel nach Doppelschritt)
+  Move.promotion(...), Move.enPassant(...)           (Sonderzug-Flags)
+PawnTest nach Zwei-Methoden-Strategie: @Test-Methoden fuer den Runner
+plus eine main-Methode, die GameController.main(args) aufruft (GUI-Sichttest).
+
+----------------------------------------------------------------
+TEIL C - DEIN COMMIT-FAHRPLAN (56 Commits, jede Zeile = 1 Commit)
+----------------------------------------------------------------
+Quoten-Ziel: >= 12 "refactoring: "-Commits, >= 12 Test-Commits.
+
+-- Branch anlegen:  git checkout main && git pull origin main
+                    git checkout -b feature/m1-pawn-grundzuege
+
+ 1  feat  Richtungs-Helfer (WHITE=-1, BLACK=+1)      "feat: add move direction helper for pawn"
+ 2  feat  Einfacher Schritt vorwaerts (nur isEmpty)  "feat: implement single forward step for pawn"
+ 3  TEST  PawnTest anlegen: setUp + 1. Assertion + main-Methode
+                                                     "add pawn test with single step assertion"
+ 4  feat  Doppelschritt von Startreihe (6 bzw. 1)    "feat: implement double step from start row"
+ 5  TEST  Test Doppelschritt                         "add test for pawn double step from start row"
+ 6  feat  Doppelschritt blockiert, wenn Zwischenfeld belegt
+                                                     "feat: block double step when path occupied"
+ 7  TEST  Test blockierter Doppelschritt             "add test for blocked double step"
+ 8  feat  Diagonales Schlagen (isEnemy beidseitig)   "feat: implement diagonal captures for pawn"
+ 9  TEST  Test diagonales Schlagen                   "add test for pawn capturing diagonally"
+10  feat  Gerades Schlagen verbieten                 "feat: forbid straight capture for pawn"
+11  TEST  Test kein gerades Schlagen                 "add test pawn cannot capture straight ahead"
+12  REF   "refactoring: extract addForwardMoves helper in pawn"
+13  REF   "refactoring: extract addCaptureMoves helper in pawn"
+14  feat  Umwandlung: letzte Reihe -> Move.promotion "feat: mark promotion when pawn reaches last row"
+15  TEST  Test Umwandlungs-Flag                      "add test for promotion flag on last row"
+16  feat  Umwandlung auch beim Schlagen in letzte Reihe
+                                                     "feat: generate promotion for capture into last row"
+17  TEST  Test Schlag-Umwandlung                     "add test for capture promotion"
+18  REF   "refactoring: introduce start row constants in pawn"
+19  REF   "refactoring: rename dir variable to moveDirection"
+20  REF   Test-Code separat!                         "refactoring: extract board setup helper in pawn test"
+21  feat  En-Passant-Ziel vom Board lesen            "feat: read en passant target square in pawn"
+22  feat  En-Passant-Zug erzeugen (Move.enPassant)   "feat: generate en passant move onto target square"
+23  TEST  Test En Passant nach Doppelschritt         "add test for en passant after double step"
+24  TEST  Test: movePiece entfernt geschlagenen Bauern
+                                                     "add test en passant removes captured pawn"
+25  feat  En Passant nur aus korrekter Reihe (3 bzw. 4)
+                                                     "feat: restrict en passant to correct pawn row"
+26  REF   "refactoring: extract addEnPassantMoves helper in pawn"
+27  TEST  Negativtest: kein En Passant ohne Doppelschritt
+                                                     "add negative test for en passant availability"
+28  REF   "refactoring: order pawn helpers by usage"
+
+-- MERGE #1 (jetzt!):
+    git checkout main && git pull origin main
+    git checkout feature/m1-pawn-grundzuege && git merge main
+    git push fork feature/m1-pawn-grundzuege && git push origin feature/m1-pawn-grundzuege
+    GitLab (Gruppenrepo) -> Merge Requests -> New merge request
+      Quelle: feature/m1-pawn-grundzuege  Ziel: main
+      Haken "Squash commits" ENTFERNEN!  -> Teamkollege klickt Merge
+    git checkout main && git pull origin main
+
+-- Branch anlegen:  git checkout -b feature/m1-pawn-feinschliff
+
+29  feat  Randfaelle: keine Zuege ueber den Brettrand "feat: guard pawn moves against board edge"
+30  TEST  Test Randbauer a-Linie                      "add test edge pawn has no off board capture"
+31  feat  Eigene Figur diagonal = kein Ziel           "feat: ignore friendly piece on capture diagonal"
+32  TEST  Test kein Schlagen eigener Figuren          "add test pawn does not capture own piece"
+33  REF   "refactoring: replace magic numbers with constants in pawn"
+34  feat  Komplett blockierter Bauer -> leere Liste   "feat: return empty list for fully blocked pawn"
+35  TEST  Test blockierter Bauer                      "add test blocked pawn has no moves"
+36  REF   "refactoring: extract canDoubleStep predicate in pawn"
+37  doc   Javadoc mit Regelbeispielen                 "document pawn movement rules in javadoc"
+38  TEST  Test Doppelschritt NUR von Startreihe       "add test double step only from start row"
+39  REF   Test-Code separat!                          "refactoring: unify assertion messages in pawn test"
+40  feat  getValue()-Nutzung pruefen/Feinschliff      "feat: expose pawn value for ai evaluation"
+41  TEST  Test Materialwert Bauer = 1                 "add test pawn value equals one"
+42  REF   "refactoring: inline redundant temporary variables in pawn"
+43  feat  Schwarzer Bauer: Spiegelung aller Regeln pruefen/fixen
+                                                      "feat: verify mirrored rules for black pawn"
+44  TEST  Test schwarzer Bauer Doppelschritt          "add test black pawn double step from row two"
+45  TEST  Test schwarzer Bauer Umwandlung Reihe 1     "add test black pawn promotes on first row"
+46  REF   "refactoring: extract target row calculation in pawn"
+47  feat  Performance: Liste mit sinnvoller Startkapazitaet
+                                                      "feat: presize move list in pawn"
+48  TEST  Test Zuganzahl Startstellung (2 pro Bauer)  "add test pawn has two moves in start position"
+49  REF   Test-Code separat!                          "refactoring: group pawn tests by rule"
+50  feat  Defensive: null-sicherer Board-Zugriff      "feat: harden pawn against empty board states"
+51  TEST  Test Bauer allein auf leerem Brett          "add test lone pawn on empty board"
+52  REF   "refactoring: final pass on pawn naming"
+53  feat  En-Passant-Kante: a-/h-Linie sauber         "feat: handle en passant on board edge"
+54  TEST  Test En Passant an der Kante                "add test en passant on edge files"
+55  doc   README-Absatz zu deinem Paketteil           "document pawn package in readme section"
+56  TEST  Sammel-Check: alle Bauernregeln in einem Integrationstest
+                                                      "add pawn rules integration test"
+
+-- MERGE #2: exakt wie MERGE #1, nur mit feature/m1-pawn-feinschliff.
+
+Bilanz: 56 Commits | REF = 13 (23%) | TEST = 19 (34%) | Rest feat/doc. ✓
+Selbstkontrolle am Ende: siehe ARBEITSPLAN.md Abschnitt 7.

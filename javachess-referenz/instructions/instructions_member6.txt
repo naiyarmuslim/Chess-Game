@@ -1,0 +1,161 @@
+================================================================
+ANLEITUNG MITGLIED 6  —  GAMECONTROLLER + TEAM.CSV + GLOBALE TESTS
+================================================================
+Wichtig: Jeder Schritt in Teil C ist eine kleine Aufgabe, die DU selbst
+implementierst (15-45 Min). Committe nur Code, den du verstanden hast -
+die Bewertung ist eine EINZELbewertung deiner Commits. Als Nachschlagewerk
+bei Haengern: die Referenz-Implementierung (javachess-referenz).
+
+----------------------------------------------------------------
+TEIL A - SETUP (einmalig, ~20 Minuten)
+----------------------------------------------------------------
+A1  GitLab: Gruppenrepo oeffnen -> Button "Fork" -> eigener Namespace.
+A2  git clone <URL-DES-GRUPPENREPOS>
+    cd <projektordner>
+A3  git remote add fork <URL-DEINES-FORKS>
+    git remote -v        (origin = Gruppenrepo, fork = dein Testrepo)
+A4  git config user.name  "Vorname Nachname"    << EXAKT wie in team.csv!
+    git config user.email "vorname.nachname@informatik.hs-fulda.de"
+A5  Eclipse: File -> Import -> Maven -> Existing Maven Projects -> Ordner.
+    (Ohne Maven-Plugin: src/main/java UND src/test/java als getrennte
+    Source Folders anlegen: Rechtsklick -> Build Path -> Use as Source Folder)
+A6  Probelauf: Rechtsklick javachess.controller.GameController
+    -> Run As -> Java Application. Fenster mit Brett muss sich oeffnen.
+A7  team.csv: eigene Zeile "Vorname Nachname, fdai...." (siehe Bootstrap B04).
+
+----------------------------------------------------------------
+DER PUSH-ZYKLUS  (nach JEDEM Schritt in Teil C!)
+----------------------------------------------------------------
+    git add <geaenderte Dateien>
+    git commit -m "<Message aus dem Schritt>"
+    git push fork <branch>        # 1) Fork: Pipeline abwarten
+    git push origin <branch>      # 2) gruen? -> Gruppenrepo (zaehlt!)
+Rote Fork-Pipeline: reparieren -> git commit --amend
+    -> git push --force-with-lease fork <branch>   (NIE --force auf origin!)
+
+----------------------------------------------------------------
+TEIL B - DEINE DATEIEN (exklusiv - alles andere ist TABU!)
+----------------------------------------------------------------
+  src/main/java/javachess/controller/GameController.java
+  src/main/java/javachess/playground/Board.java        (Bootstrap B06-B09)
+  src/main/java/javachess/playground/GameState.java
+  src/main/java/javachess/rendering/ChessFrame.java    (Bootstrap B12-B13)
+  team.csv                       (DU bist der einzige Pfleger!)
+  src/test/java/javachess/test/suite/GameFlowTest.java (legst du an)
+  src/test/java/javachess/test/suite/SaveLoadTest.java (legst du an)
+NEU von dir: src/main/java/javachess/playground/GameSaver.java
+(Speichern/Laden - eigene neue Datei = kein Konflikt mit niemandem).
+Eingefrorenes API: Signaturen, die andere nutzen (allLegalMoves,
+legalMovesFrom, makeMove, isSquareAttacked, evaluateState,
+ChessAI.chooseMove), NICHT aendern - Aenderungswunsch erst im Gruppenchat!
+SONDERPFLICHT team.csv: Nach JEDER Namensaenderung im Team committen.
+Im ALLERLETZTEN Commit auf main muss team.csv aktuell sein - plane
+dafuer deinen letzten Schritt (56) am 19./20.07. ein!
+🟡 ABHAENGIGKEIT: Remis/Patt-Tests (ab Schritt 23) brauchen die fertigen
+Figuren auf main - M1-M4 mergen ihre ersten Branches frueh.
+
+----------------------------------------------------------------
+TEIL C - DEIN COMMIT-FAHRPLAN (56 Commits, jede Zeile = 1 Commit)
+----------------------------------------------------------------
+Quoten-Ziel: >= 12 "refactoring: "-Commits, >= 12 Test-Commits.
+
+-- Branch anlegen:  git checkout main && git pull origin main
+                    git checkout -b feature/m6-controller
+
+ 1  feat  Statuszeile: aktueller Spieler + Modus anzeigen
+                                                      "feat: show current player in status bar"
+ 2  feat  Menuepunkt "Neues Spiel" setzt Brett zurueck
+                                                      "feat: reset game via menu action"
+ 3  TEST  GameFlowTest anlegen: neues Spiel -> 32 Figuren, Weiss am Zug
+                                                      "add game flow test for new game state"
+ 4  TEST  Test e2-e4: Zugwechsel auf Schwarz          "add test turn switches after move"
+ 5  TEST  Test illegaler Klick veraendert Brett nicht "add test illegal click keeps board unchanged"
+ 6  feat  PvP/PvE-Umschaltung startet Partie sauber neu
+                                                      "feat: restart game cleanly on mode switch"
+ 7  TEST  Test Modus-Wechsel setzt Auswahl zurueck    "add test mode switch clears selection"
+ 8  REF   "refactoring: extract turn handling in controller"
+ 9  feat  Spielende: Matt/Patt-Dialog mit Ergebnistext
+                                                      "feat: show game over dialog with result"
+10  TEST  Test Narrenmatt fuehrt zu CHECKMATE-Status  "add test fools mate ends in checkmate state"
+11  REF   "refactoring: extract game over handling"
+12  TEST  Test nach Matt sind keine Zuege mehr moeglich
+                                                      "add test no moves accepted after checkmate"
+13  feat  Zughistorie als Liste im Controller fuehren "feat: record move history in controller"
+14  TEST  Test Historie waechst pro Zug um 1          "add test move history grows per move"
+15  REF   Test-Code separat!                          "refactoring: extract game factory in flow test"
+16  TEST  Test KI-Zug landet in Historie (PvE)        "add test ai move recorded in history"
+17  REF   "refactoring: name controller fields consistently"
+18  TEST  Test describeCurrentTurn liefert korrekten Text
+                                                      "add test current turn description"
+19  REF   "refactoring: order controller members by visibility"
+20  REF   Test-Code separat!                          "refactoring: group flow tests by scenario"
+21  TEST  Sammel-Check kompletter Spielzyklus         "add full game cycle integration test"
+22  doc   Javadoc Controller-Ablauf                   "document controller flow in javadoc"
+
+-- MERGE #1 (jetzt!):
+    git checkout main && git pull origin main
+    git checkout feature/m6-controller && git merge main
+    git push fork feature/m6-controller && git push origin feature/m6-controller
+    GitLab (Gruppenrepo) -> Merge Requests -> New merge request
+      Quelle: feature/m6-controller  Ziel: main
+      Haken "Squash commits" ENTFERNEN!  -> Teamkollege klickt Merge
+    git checkout main && git pull origin main
+
+-- Branch anlegen:  git checkout -b feature/m6-speichern
+
+23  feat  GameSaver anlegen: Brett -> Textzeilen (Figur,Farbe,Feld)
+                                                      "feat: add game saver with text serialization"
+24  TEST  SaveLoadTest anlegen: Startstellung speichern/laden identisch
+                                                      "add save load test for start position"
+25  feat  Laden: Textzeilen -> Brett rekonstruieren   "feat: implement game loading from text"
+26  TEST  Test Mittelspiel-Stellung uebersteht Roundtrip
+                                                      "add save load roundtrip test midgame"
+27  feat  Zugrecht + moved-Flags mitspeichern         "feat: persist turn and moved flags"
+28  TEST  Test moved-Flags nach Laden korrekt (Rochade-Recht!)
+                                                      "add test loading preserves castling rights"
+29  REF   "refactoring: extract line format constants in saver"
+30  feat  Menuepunkte Speichern/Laden mit JFileChooser
+                                                      "feat: add save and load menu actions"
+31  TEST  Test defektes Savefile wirft saubere Fehlermeldung
+                                                      "add test corrupt save file fails gracefully"
+32  REF   Test-Code separat!                          "refactoring: extract temp file helper in save test"
+33  feat  En-Passant-Ziel mitspeichern                "feat: persist en passant target square"
+34  TEST  Test En-Passant-Recht uebersteht Roundtrip  "add test loading preserves en passant"
+35  REF   "refactoring: split saver into write and read helpers"
+36  TEST  Test Laden ersetzt laufende Partie vollstaendig
+                                                      "add test loading replaces current game"
+37  feat  Remis-Erkennung: nur noch 2 Koenige = Remis "feat: detect draw by insufficient material"
+38  TEST  Test K vs K wird als Remis erkannt          "add test king versus king is draw"
+39  feat  Patt-Anzeige im Spielende-Dialog            "feat: show stalemate result in dialog"
+40  TEST  Test Patt-Stellung liefert STALEMATE        "add test stalemate is detected"
+41  REF   "refactoring: unify game state evaluation calls"
+42  TEST  Test Remis beendet Partie (keine Zuege mehr)
+                                                      "add test draw stops further moves"
+43  doc   Javadoc Speicherformat                      "document save file format in javadoc"
+44  feat  team.csv gegen git shortlog -sne abgleichen und korrigieren
+                                                      "feat: sync team csv with git author names"
+45  TEST  Test team.csv: 6 Zeilen + Headerformat      "add test team csv has expected format"
+46  REF   "refactoring: extract dialog texts in controller"
+47  TEST  Test Speichern direkt nach Matt moeglich    "add test saving after checkmate works"
+48  feat  Pipeline-Absicherung: mvn test lokal + CI-Log pruefen,
+          flakige Stellen stabilisieren               "feat: stabilize test suite for ci"
+49  TEST  Test kompletter PvE-Durchlauf endet in gueltigem Status
+                                                      "add pve full game stability test"
+50  REF   "refactoring: final naming pass on controller"
+51  REF   "refactoring: final naming pass on game saver"
+52  TEST  Test Historie uebersteht Speichern/Laden    "add test history survives save load"
+53  doc   README-Absatz Speichern/Laden + Remis       "document save load and draw in readme"
+54  REF   Test-Code separat!                          "refactoring: group save load tests by feature"
+55  TEST  Regressionstest: Laden einer Rochade-Stellung, Rochade spielbar
+                                                      "add regression test castling after load"
+56  feat  FINALE: team.csv finale Version (alle 6 Namen exakt = Committer!)
+          -> dieser Commit gehoert an das ENDE von main (19./20.07.)
+                                                      "feat: finalize team csv"
+
+-- MERGE #2: exakt wie MERGE #1, nur mit feature/m6-speichern.
+   WICHTIG: Diesen Merge als LETZTEN des Teams planen (19.07.), damit
+   team.csv im letzten Commit auf main aktuell ist. Falls danach noch
+   jemand mergt: team.csv pruefen und ggf. noch einmal committen!
+
+Bilanz: 56 Commits | REF = 13 (23%) | TEST = 25 (45%) | Rest feat/doc. ✓
+Selbstkontrolle am Ende: siehe ARBEITSPLAN.md Abschnitt 7.

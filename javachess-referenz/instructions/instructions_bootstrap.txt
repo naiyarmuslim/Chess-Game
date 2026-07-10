@@ -1,0 +1,50 @@
+================================================================
+BOOTSTRAP-CALL (Tag 1, alle 6 zusammen, ~2 Stunden)
+================================================================
+Ziel: Das kompilierende SKELETT (Ordner javachess-skeleton) landet in
+kleinen Commits auf main. Jede:r committet NUR die eigenen Dateien -
+in EXAKT dieser Reihenfolge, sonst bricht die CI (jeder Commit wird
+kompiliert!). Kommando pro Commit immer:
+    git add <Datei(en)> && git commit -m "<Message>" && git push fork main && git push origin main
+Danach kurz Pipeline pruefen, dann ist der/die Naechste dran.
+
+REIHENFOLGE (Wer | Datei(en) | Message):
+ B01 M6 | .gitignore                | "feat: add gitignore for build artifacts"
+ B02 M6 | pom.xml                   | "feat: add maven build with junit5"
+ B03 M6 | team.csv                  | "feat: add team csv with own entry"
+ B04 M1..M5 | team.csv (je 1 Zeile) | "feat: add <Name> to team csv"   (5 Commits nacheinander)
+ B05 M6 | gameobjects/PieceColor.java | "feat: add piece color enum"
+ B06 M6 | gameobjects/Move.java     | "feat: add move class with special move flags"
+ B07 M4 | gameobjects/Piece.java    | "feat: add abstract piece base class"
+ B08 M4 | gameobjects/Piece.java    | "feat: add step and sliding helpers to piece"
+ B09 M1 | gameobjects/Pawn.java     | "feat: add pawn skeleton with symbol and value"
+ B10 M2 | gameobjects/Knight.java   | "feat: add knight skeleton with symbol and value"
+ B11 M2 | gameobjects/Bishop.java   | "feat: add bishop skeleton with symbol and value"
+ B12 M3 | gameobjects/Rook.java     | "feat: add rook skeleton with symbol and value"
+ B13 M3 | gameobjects/Queen.java    | "feat: add queen skeleton with symbol and value"
+ B14 M4 | gameobjects/King.java     | "feat: add king skeleton with symbol and value"
+ B15 M6 | playground/GameState.java | "feat: add game state enum"
+ B16 M6 | playground/Board.java     | "feat: add board grid with access methods"
+ B17 M6 | playground/Board.java     | "feat: add starting position setup"
+ B18 M6 | playground/Board.java     | "feat: add makeMove with special move support"
+ B19 M6 | playground/Board.java     | "feat: add check detection and legal move filter"
+ B20 M5 | ai/ChessAI.java           | "feat: add chess ai returning first legal move"
+ B21 M6 | controller/GameController.java | "feat: add game controller with board and turn state"
+ B22 M6 | controller/GameController.java | "feat: add move execution and game state handling"
+ B23 M5 | rendering/ChessPanel.java | "feat: add chess panel drawing board and pieces"
+ B24 M5 | rendering/ChessPanel.java | "feat: add highlights and mouse input to panel"
+ B25 M5 | rendering/PieceDebugFrame.java | "feat: add piece debug frame for visual tests"
+ B26 M6 | rendering/ChessFrame.java | "feat: add chess frame with status bar"
+ B27 M6 | rendering/ChessFrame.java | "feat: add menu with new game and pvp pve toggle"
+ B28 M6 | controller/GameController.java + rendering/ChessFrame.java
+                                    | "feat: connect controller to view"
+ B29 M6 | controller/GameController.java | "feat: add main entry launching the window"
+
+DANACH: Fenster oeffnet sich, Brett wird gezeichnet - Figuren ziehen noch
+nicht (die pseudo-Zuege sind leer). Genau DAS ist eure Arbeit ab Tag 2:
+jede:r implementiert die eigenen Figuren/Bereiche nach instructions_memberX.txt.
+Das Spiel wird von Tag zu Tag "lebendiger"; die fertige Referenz-Version
+liegt zum Nachschlagen und Gegentesten bei (Ordner javachess-referenz).
+
+API-EINFRIERUNG: Ab jetzt keine public-Signaturen in Piece/Board/Move/
+GameController aendern ohne Absprache im Gruppenchat!

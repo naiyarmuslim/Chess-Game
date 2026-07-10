@@ -1,0 +1,159 @@
+================================================================
+ANLEITUNG MITGLIED 5  —  COMPUTERGEGNER (ChessAI)
+================================================================
+Wichtig: Jeder Schritt in Teil C ist eine kleine Aufgabe, die DU selbst
+implementierst (15-45 Min). Committe nur Code, den du verstanden hast -
+die Bewertung ist eine EINZELbewertung deiner Commits. Als Nachschlagewerk
+bei Haengern: die Referenz-Implementierung (javachess-referenz).
+
+----------------------------------------------------------------
+TEIL A - SETUP (einmalig, ~20 Minuten)
+----------------------------------------------------------------
+A1  GitLab: Gruppenrepo oeffnen -> Button "Fork" -> eigener Namespace.
+A2  git clone <URL-DES-GRUPPENREPOS>
+    cd <projektordner>
+A3  git remote add fork <URL-DEINES-FORKS>
+    git remote -v        (origin = Gruppenrepo, fork = dein Testrepo)
+A4  git config user.name  "Vorname Nachname"    << EXAKT wie in team.csv!
+    git config user.email "vorname.nachname@informatik.hs-fulda.de"
+A5  Eclipse: File -> Import -> Maven -> Existing Maven Projects -> Ordner.
+    (Ohne Maven-Plugin: src/main/java UND src/test/java als getrennte
+    Source Folders anlegen: Rechtsklick -> Build Path -> Use as Source Folder)
+A6  Probelauf: Rechtsklick javachess.controller.GameController
+    -> Run As -> Java Application. Fenster mit Brett muss sich oeffnen.
+A7  team.csv: eigene Zeile "Vorname Nachname, fdai...." (siehe Bootstrap B04).
+
+----------------------------------------------------------------
+DER PUSH-ZYKLUS  (nach JEDEM Schritt in Teil C!)
+----------------------------------------------------------------
+    git add <geaenderte Dateien>
+    git commit -m "<Message aus dem Schritt>"
+    git push fork <branch>        # 1) Fork: Pipeline abwarten
+    git push origin <branch>      # 2) gruen? -> Gruppenrepo (zaehlt!)
+Rote Fork-Pipeline: reparieren -> git commit --amend
+    -> git push --force-with-lease fork <branch>   (NIE --force auf origin!)
+
+----------------------------------------------------------------
+TEIL B - DEINE DATEIEN (exklusiv - alles andere ist TABU!)
+----------------------------------------------------------------
+  src/main/java/javachess/ai/ChessAI.java
+  src/main/java/javachess/rendering/ChessPanel.java      (Bootstrap B24-B26)
+  src/main/java/javachess/rendering/PieceDebugFrame.java (Bootstrap B27)
+  src/test/java/javachess/test/ai/AITest.java            (legst du an)
+Eingefrorenes API: ChessAI.chooseMove(Board, PieceColor) -> Move
+bleibt so - der GameController (M6) ruft genau diese Signatur auf!
+Du NUTZT: Board.allLegalMoves(color), board.getPiece(r,c),
+piece.getValue() - alles read-only, nie das Board direkt veraendern
+(fuer Vorausschau IMMER board.copy() verwenden).
+🟡 ABHAENGIGKEIT: Sinnvolle KI-Tests brauchen fertige Figuren auf main.
+Solange nicht alle gemergt sind: mit Bauer/Springer-Stellungen testen
+(M1/M2 mergen frueh), die Dame-Szenarien nach hinten schieben.
+Tests: reine @Test-Methoden reichen hier (keine GUI noetig), optional
+main-Methode, die eine Stellung + KI-Wahl per PieceDebugFrame zeigt.
+
+----------------------------------------------------------------
+TEIL C - DEIN COMMIT-FAHRPLAN (56 Commits, jede Zeile = 1 Commit)
+----------------------------------------------------------------
+Quoten-Ziel: >= 12 "refactoring: "-Commits, >= 12 Test-Commits.
+
+-- Branch anlegen:  git checkout main && git pull origin main
+                    git checkout -b feature/m5-ki-basis
+
+ 1  feat  Random-Objekt + Konstruktor mit Seed (Testbarkeit!)
+                                                      "feat: add seedable random to chess ai"
+ 2  feat  Stufe 1: zufaelligen legalen Zug waehlen    "feat: implement random legal move selection"
+ 3  TEST  AITest anlegen: KI liefert nie null bei vorhandenen Zuegen
+                                                      "add ai test returns move when moves exist"
+ 4  TEST  Test KI liefert null wenn keine Zuege (Matt/Patt)
+                                                      "add ai test returns null without legal moves"
+ 5  TEST  Test gewaehlter Zug ist in allLegalMoves enthalten
+                                                      "add ai test chosen move is legal"
+ 6  feat  Stufe 2: Schlagzuege erkennen (Zielfeld belegt)
+                                                      "feat: detect capture moves in ai"
+ 7  TEST  Test KI bevorzugt Schlagzug wenn vorhanden  "add ai test prefers capture over quiet move"
+ 8  REF   "refactoring: extract move list retrieval in ai"
+ 9  feat  Stufe 3: Punkte-Bewertung - Wert der geschlagenen Figur
+                                                      "feat: score captures by piece value"
+10  TEST  Test KI schlaegt Dame statt Bauer           "add ai test picks queen over pawn capture"
+11  REF   "refactoring: extract capture scoring method"
+12  TEST  Test bei gleichem Wert: irgendein Schlagzug "add ai test equal captures pick any"
+13  feat  Seed-Konstruktor in Tests nutzen: Determinismus
+                                                      "feat: make ai deterministic under fixed seed"
+14  TEST  Test fixer Seed liefert reproduzierbaren Zug
+                                                      "add ai test fixed seed is reproducible"
+15  REF   Test-Code separat!                          "refactoring: extract board factory in ai test"
+16  TEST  Test KI zieht nie eigene Figur auf eigenes Feld
+                                                      "add ai test never captures own piece"
+17  REF   "refactoring: name scoring constants explicitly"
+18  TEST  Test KI im Schach: gewaehlter Zug hebt Schach auf
+                                                      "add ai test move resolves check"
+19  REF   "refactoring: order ai members by visibility"
+20  REF   Test-Code separat!                          "refactoring: group ai tests by scenario"
+21  TEST  Sammel-Check Stufe 1-3                      "add ai heuristic integration test"
+22  doc   Javadoc Heuristik-Stufen                    "document ai heuristic levels in javadoc"
+
+-- MERGE #1 (jetzt!):
+    git checkout main && git pull origin main
+    git checkout feature/m5-ki-basis && git merge main
+    git push fork feature/m5-ki-basis && git push origin feature/m5-ki-basis
+    GitLab (Gruppenrepo) -> Merge Requests -> New merge request
+      Quelle: feature/m5-ki-basis  Ziel: main
+      Haken "Squash commits" ENTFERNEN!  -> Teamkollege klickt Merge
+    git checkout main && git pull origin main
+    (Ab jetzt funktioniert der PvE-Modus im Spiel - kurz ausprobieren!)
+
+-- Branch anlegen:  git checkout -b feature/m5-ki-bewertung
+
+23  feat  Verlust-Check: fuehrt Zug zu sofortigem Figurenverlust?
+          (board.copy() + Gegenzuege pruefen)         "feat: penalize moves losing material"
+24  TEST  Test KI stellt Dame nicht ungedeckt ein     "add ai test avoids hanging the queen"
+25  REF   "refactoring: extract reply evaluation method"
+26  feat  Bonus fuer Schachgebot                      "feat: add small bonus for checking moves"
+27  TEST  Test KI findet Matt in einem Zug            "add ai test finds mate in one"
+28  TEST  Test KI bevorzugt Schlag mit Gewinn ueber Schlag mit Verlust
+                                                      "add ai test prefers safe capture"
+29  REF   Test-Code separat!                          "refactoring: extract scenario builder in ai test"
+30  feat  Zentrum-Bonus fuer Bauern/Springer (kleine Positionsheuristik)
+                                                      "feat: add center bonus to move scoring"
+31  TEST  Test Eroeffnung: KI zieht Richtung Zentrum  "add ai test opening prefers center"
+32  REF   "refactoring: split scoring into helper methods"
+33  TEST  Test Bewertungsreihenfolge: Matt > Damengewinn
+                                                      "add ai test mate outranks material gain"
+34  feat  Zeitschutz: Bewertung bricht bei vielen Zuegen nicht ein
+                                                      "feat: keep ai evaluation fast for full boards"
+35  TEST  Test KI antwortet auf Startstellung unter 1 Sekunde
+                                                      "add ai performance smoke test"
+36  REF   "refactoring: remove duplicated scoring comments"
+37  TEST  Test 50 KI-Zuege am Stueck ohne Exception   "add ai stability test over many moves"
+38  REF   "refactoring: rename score variables for clarity"
+39  TEST  Test KI-Duell: Partie endet in gueltigem GameState
+                                                      "add ai selfplay reaches valid game state"
+40  doc   Javadoc Bewertungsfunktion                  "document ai scoring in javadoc"
+41  feat  Konfigurierbare Staerke (Stufe waehlbar)    "feat: make ai level configurable"
+42  TEST  Test Stufe 1 vs Stufe 3 waehlen unterschiedlich
+                                                      "add ai test levels differ in choice"
+43  REF   "refactoring: extract level dispatch in ai"
+44  TEST  Test Patt-Stellung: KI liefert null, kein Crash
+                                                      "add ai test stalemate returns null"
+45  feat  En-Passant/Rochade-Zuege in Bewertung korrekt behandeln
+                                                      "feat: score special moves correctly in ai"
+46  TEST  Test KI kann Rochade waehlen wenn bester Zug
+                                                      "add ai test can choose castling"
+47  REF   Test-Code separat!                          "refactoring: unify assertion messages in ai test"
+48  feat  Defensive: leere Zugliste, null-Board absichern
+                                                      "feat: harden ai against empty move lists"
+49  TEST  Test Robustheit ohne Figuren                "add robustness test for ai"
+50  REF   "refactoring: final naming pass on chess ai"
+51  TEST  Test Determinismus ueber ganze Partie (Seed) "add ai deterministic game test"
+52  REF   "refactoring: group ai helper methods"
+53  doc   README-Absatz zur KI                        "document ai levels in readme section"
+54  TEST  Test KI schlaegt en passant wenn wertvollster Zug
+                                                      "add ai test uses en passant capture"
+55  REF   Test-Code separat!                          "refactoring: order ai tests by heuristic level"
+56  TEST  Regressionstest: Startstellung liefert legalen Zug fuer Schwarz
+                                                      "add regression test ai first black move"
+
+-- MERGE #2: exakt wie MERGE #1, nur mit feature/m5-ki-bewertung.
+
+Bilanz: 56 Commits | REF = 15 (27%) | TEST = 26 (46%) | Rest feat/doc. ✓
+Selbstkontrolle am Ende: siehe ARBEITSPLAN.md Abschnitt 7.

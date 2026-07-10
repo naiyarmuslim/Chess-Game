@@ -1,0 +1,41 @@
+# GitLab CI/CD fuer das Schach-Gruppenprojekt (Maven, Java 17)
+# Runner: #3907 (-JK4GOKP) -> wird ueber das Tag angesprochen.
+# WICHTIG: Datei muss ".gitlab-ci.yml" heissen und im Repo-Wurzelverzeichnis liegen (UTF-8, LF).
+
+image: maven:3.9-eclipse-temurin-17
+
+variables:
+  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
+  MAVEN_CLI_OPTS: "--batch-mode --errors --fail-at-end --show-version"
+
+cache:
+  key: "$CI_COMMIT_REF_SLUG"
+  paths:
+    - .m2/repository
+
+stages:
+  - build
+  - test
+
+build:
+  stage: build
+  tags:
+    - "-JK4GOKP"
+  script:
+    - mvn $MAVEN_CLI_OPTS compile
+  artifacts:
+    paths:
+      - target/classes
+    expire_in: 1 hour
+
+test:
+  stage: test
+  tags:
+    - "-JK4GOKP"
+  script:
+    - mvn $MAVEN_CLI_OPTS test
+  artifacts:
+    when: always
+    reports:
+      junit:
+        - target/surefire-reports/TEST-*.xml

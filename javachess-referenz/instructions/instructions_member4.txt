@@ -1,0 +1,157 @@
+================================================================
+ANLEITUNG MITGLIED 4  —  KOENIG (King) + SCHACH-LOGIK
+================================================================
+Wichtig: Jeder Schritt in Teil C ist eine kleine Aufgabe, die DU selbst
+implementierst (15-45 Min). Committe nur Code, den du verstanden hast -
+die Bewertung ist eine EINZELbewertung deiner Commits. Als Nachschlagewerk
+bei Haengern: die Referenz-Implementierung (javachess-referenz).
+
+----------------------------------------------------------------
+TEIL A - SETUP (einmalig, ~20 Minuten)
+----------------------------------------------------------------
+A1  GitLab: Gruppenrepo oeffnen -> Button "Fork" -> eigener Namespace.
+A2  git clone <URL-DES-GRUPPENREPOS>
+    cd <projektordner>
+A3  git remote add fork <URL-DEINES-FORKS>
+    git remote -v        (origin = Gruppenrepo, fork = dein Testrepo)
+A4  git config user.name  "Vorname Nachname"    << EXAKT wie in team.csv!
+    git config user.email "vorname.nachname@informatik.hs-fulda.de"
+A5  Eclipse: File -> Import -> Maven -> Existing Maven Projects -> Ordner.
+    (Ohne Maven-Plugin: src/main/java UND src/test/java als getrennte
+    Source Folders anlegen: Rechtsklick -> Build Path -> Use as Source Folder)
+A6  Probelauf: Rechtsklick javachess.controller.GameController
+    -> Run As -> Java Application. Fenster mit Brett muss sich oeffnen.
+A7  team.csv: eigene Zeile "Vorname Nachname, fdai...." (siehe Bootstrap B04).
+
+----------------------------------------------------------------
+DER PUSH-ZYKLUS  (nach JEDEM Schritt in Teil C!)
+----------------------------------------------------------------
+    git add <geaenderte Dateien>
+    git commit -m "<Message aus dem Schritt>"
+    git push fork <branch>        # 1) Fork: Pipeline abwarten
+    git push origin <branch>      # 2) gruen? -> Gruppenrepo (zaehlt!)
+Rote Fork-Pipeline: reparieren -> git commit --amend
+    -> git push --force-with-lease fork <branch>   (NIE --force auf origin!)
+
+----------------------------------------------------------------
+TEIL B - DEINE DATEIEN (exklusiv - alles andere ist TABU!)
+----------------------------------------------------------------
+  src/main/java/javachess/gameobjects/King.java
+  src/test/java/javachess/test/king/KingTest.java     (legst du an)
+Eingefrorenes API: Signaturen von Piece/Board/Move NICHT aendern.
+Du NUTZT (aber besitzt nicht): Board.isSquareAttacked / isKingInCheck /
+legalMovesFrom - die Selbst-Schach-Filterung liegt im Board (M6-Bereich).
+Nuetzlich fuer dich (geerbt von Piece):
+  stepMoves(int[][] offsets)    -> 1-Feld-Schritte in 8 Richtungen
+  markMoved()/hasMoved()        -> Rochade nur wenn Koenig UND Turm unmoved
+WICHTIG: attacksSquare im Koenig NICHT ueber getPseudoMoves loesen
+(Endlos-Rekursion mit isSquareAttacked!) - direkte Nachbarschafts-
+pruefung |dr|<=1 && |dc|<=1 verwenden.
+🟡 ABHAENGIGKEIT: Rochade-Schritte (ab Schritt 23) brauchen den fertigen
+Turm von M3 auf main. Falls M3 noch nicht gemergt hat: Schritte 23-40
+zurueckstellen und erst die hinteren Test-Schritte vorziehen.
+Tests nach Zwei-Methoden-Strategie: @Test fuer den Runner + main-Methode,
+die PieceDebugFrame.show(board, moves, titel) aufruft (GUI-Sichttest).
+
+----------------------------------------------------------------
+TEIL C - DEIN COMMIT-FAHRPLAN (56 Commits, jede Zeile = 1 Commit)
+----------------------------------------------------------------
+Quoten-Ziel: >= 12 "refactoring: "-Commits, >= 12 Test-Commits.
+
+-- Branch anlegen:  git checkout main && git pull origin main
+                    git checkout -b feature/m4-koenig
+
+ 1  feat  8 Nachbar-Offsets als Konstante             "feat: define king step offsets"
+ 2  feat  getPseudoMoves ueber stepMoves fuellen      "feat: implement king single step moves"
+ 3  TEST  KingTest anlegen: setUp + Zentrum leeres Brett = 8 + main-Methode
+                                                      "add king test with center move count"
+ 4  TEST  Test Ecke a1 = 3 Zuege                      "add test king in corner has three moves"
+ 5  TEST  Test eigenes Ziel blockiert, Gegner schlagbar
+                                                      "add test king capture and friendly block"
+ 6  feat  attacksSquare als direkte Nachbarschaftspruefung
+                                                      "feat: implement king attack check without recursion"
+ 7  TEST  Test attacksSquare: Nachbarfeld ja, 2 Felder nein
+                                                      "add test king attacks adjacent squares only"
+ 8  REF   "refactoring: name king offset constant explicitly"
+ 9  TEST  Test Koenig zieht NICHT auf bedrohtes Feld  "add test king avoids attacked square"
+10  feat  Zusammenspiel mit isSquareAttacked dokumentiert absichern
+                                                      "feat: verify king move filtering against attacks"
+11  TEST  Test zwei Koenige duerfen nicht benachbart stehen
+                                                      "add test kings keep one square distance"
+12  REF   Test-Code separat!                          "refactoring: extract board factory in king test"
+13  feat  moved-Flag: markMoved nach erstem Zug pruefen
+                                                      "feat: ensure king tracks moved flag"
+14  TEST  Test moved-Flag false am Start, true nach Zug
+                                                      "add test king moved flag after first move"
+15  REF   "refactoring: extract symbol selection in king"
+16  TEST  Test Symbol und Wert (0)                    "add test king symbol and value"
+17  TEST  Test Koenig im Schach: nur Fluchtfelder legal
+                                                      "add test checked king has only escape moves"
+18  TEST  Test Narrenmatt: Koenig hat 0 legale Zuege  "add test fools mate leaves no king moves"
+19  REF   "refactoring: order king members by visibility"
+20  REF   Test-Code separat!                          "refactoring: group king tests by scenario"
+21  TEST  Sammel-Check Grundbewegung                  "add king movement integration test"
+22  doc   Javadoc 1-Feld-Bewegung                     "document king movement in javadoc"
+
+-- MERGE #1 (jetzt!):
+    git checkout main && git pull origin main
+    git checkout feature/m4-koenig && git merge main
+    git push fork feature/m4-koenig && git push origin feature/m4-koenig
+    GitLab (Gruppenrepo) -> Merge Requests -> New merge request
+      Quelle: feature/m4-koenig  Ziel: main
+      Haken "Squash commits" ENTFERNEN!  -> Teamkollege klickt Merge
+    git checkout main && git pull origin main
+
+-- Branch anlegen:  git checkout -b feature/m4-rochade
+   (🟡 Voraussetzung: Turm von M3 ist auf main - sonst warten/tauschen!)
+
+23  feat  Rochade-Vorbedingung: Koenig unmoved, nicht im Schach
+                                                      "feat: add castling precondition checks"
+24  feat  Kurze Rochade: Felder f/g leer + unbedroht pruefen
+                                                      "feat: implement kingside castling generation"
+25  TEST  Test kurze Rochade erscheint in Zugliste    "add test kingside castling is generated"
+26  feat  Lange Rochade: Felder b/c/d leer, c/d unbedroht
+                                                      "feat: implement queenside castling generation"
+27  TEST  Test lange Rochade erscheint in Zugliste    "add test queenside castling is generated"
+28  TEST  Test keine Rochade wenn Koenig schon gezogen
+                                                      "add test no castling after king moved"
+29  TEST  Test keine Rochade wenn Turm schon gezogen  "add test no castling after rook moved"
+30  REF   "refactoring: extract castling helper methods in king"
+31  TEST  Test keine Rochade IM Schach                "add test no castling while in check"
+32  TEST  Test keine Rochade DURCH bedrohtes Feld     "add test no castling through attacked square"
+33  TEST  Test keine Rochade bei blockierten Feldern  "add test no castling with pieces between"
+34  REF   Test-Code separat!                          "refactoring: extract castling setup in king test"
+35  feat  Kennzeichnung als Rochade-Zug (Move-Flag) absichern
+                                                      "feat: mark generated castling moves"
+36  TEST  Test Rochade-Ausfuehrung: Turm springt mit (via Board.makeMove)
+                                                      "add test castling relocates rook"
+37  TEST  Test Rochade-Ausfuehrung lange Seite        "add test queenside castling relocates rook"
+38  REF   "refactoring: simplify castling condition order"
+39  TEST  Test nach Rochade: beide Figuren moved      "add test castling sets moved flags"
+40  doc   Javadoc Rochade-Bedingungen (alle 5!)       "document castling rules in javadoc"
+41  feat  copyFor inkl. moved-Flag pruefen            "feat: ensure king copy keeps moved flag"
+42  TEST  Test copyFor unabhaengig vom Original       "add test king copy is independent"
+43  REF   "refactoring: remove duplicated castling comments"
+44  TEST  Test Schaefermatt-Endstellung ist Matt      "add test scholars mate is checkmate"
+45  TEST  Test Patt-Stellung: Koenig 0 Zuege, kein Schach
+                                                      "add test stalemate king has no moves"
+46  REF   "refactoring: align king structure with other pieces"
+47  TEST  Test Koenig darf schlagend aus Schach ziehen
+                                                      "add test king escapes check by capture"
+48  feat  Defensive Randbehandlung dokumentiert absichern
+                                                      "feat: harden king against invalid squares"
+49  TEST  Test ungueltige Position wirft keine Exception
+                                                      "add robustness test for king"
+50  REF   "refactoring: final naming pass on king"
+51  TEST  Test gedeckte Figur ist fuer Koenig tabu    "add test king cannot capture defended piece"
+52  REF   Test-Code separat!                          "refactoring: unify assertion messages in king test"
+53  doc   README-Absatz zu Koenig + Rochade           "document king and castling in readme section"
+54  TEST  Parametrisierter Test: alle 8 Koenigsziele  "add parameterized test for king targets"
+55  REF   "refactoring: group castling checks in king"
+56  TEST  Regressionstest Startstellung: e1/e8 je 0 Zuege
+                                                      "add regression test king start moves"
+
+-- MERGE #2: exakt wie MERGE #1, nur mit feature/m4-rochade.
+
+Bilanz: 56 Commits | REF = 14 (25%) | TEST = 27 (48%) | Rest feat/doc. ✓
+Selbstkontrolle am Ende: siehe ARBEITSPLAN.md Abschnitt 7.

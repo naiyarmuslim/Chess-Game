@@ -1,0 +1,146 @@
+================================================================
+ANLEITUNG MITGLIED 2  —  SPRINGER (Knight) + LAEUFER (Bishop)
+================================================================
+Wichtig: Jeder Schritt in Teil C ist eine kleine Aufgabe, die DU selbst
+implementierst (15-45 Min). Committe nur Code, den du verstanden hast -
+die Bewertung ist eine EINZELbewertung deiner Commits. Als Nachschlagewerk
+bei Haengern: die Referenz-Implementierung (javachess-referenz).
+
+----------------------------------------------------------------
+TEIL A - SETUP (einmalig, ~20 Minuten)
+----------------------------------------------------------------
+A1  GitLab: Gruppenrepo oeffnen -> Button "Fork" -> eigener Namespace.
+A2  git clone <URL-DES-GRUPPENREPOS>
+    cd <projektordner>
+A3  git remote add fork <URL-DEINES-FORKS>
+    git remote -v        (origin = Gruppenrepo, fork = dein Testrepo)
+A4  git config user.name  "Vorname Nachname"    << EXAKT wie in team.csv!
+    git config user.email "vorname.nachname@informatik.hs-fulda.de"
+A5  Eclipse: File -> Import -> Maven -> Existing Maven Projects -> Ordner.
+    (Ohne Maven-Plugin: src/main/java UND src/test/java als getrennte
+    Source Folders anlegen: Rechtsklick -> Build Path -> Use as Source Folder)
+A6  Probelauf: Rechtsklick javachess.controller.GameController
+    -> Run As -> Java Application. Fenster mit Brett muss sich oeffnen.
+A7  team.csv: eigene Zeile "Vorname Nachname, fdai...." (siehe Bootstrap B04).
+
+----------------------------------------------------------------
+DER PUSH-ZYKLUS  (nach JEDEM Schritt in Teil C!)
+----------------------------------------------------------------
+    git add <geaenderte Dateien>
+    git commit -m "<Message aus dem Schritt>"
+    git push fork <branch>        # 1) Fork: Pipeline abwarten
+    git push origin <branch>      # 2) gruen? -> Gruppenrepo (zaehlt!)
+Rote Fork-Pipeline: reparieren -> git commit --amend
+    -> git push --force-with-lease fork <branch>   (NIE --force auf origin!)
+
+----------------------------------------------------------------
+TEIL B - DEINE DATEIEN (exklusiv - alles andere ist TABU!)
+----------------------------------------------------------------
+  src/main/java/javachess/gameobjects/Knight.java
+  src/main/java/javachess/gameobjects/Bishop.java
+  src/test/java/javachess/test/knight/KnightTest.java   (legst du an)
+  src/test/java/javachess/test/bishop/BishopTest.java   (legst du an)
+Eingefrorenes API: Signaturen von Piece/Board/Move NICHT aendern.
+Nuetzlich fuer dich (geerbt von Piece):
+  stepMoves(int[][] offsets)      -> fertige Sprung-Logik (Springer!)
+  slidingMoves(int[][] dirs)      -> fertige Gleit-Logik mit Kollision (Laeufer!)
+  isEmpty(r,c), isEnemy(r,c)
+Tests nach Zwei-Methoden-Strategie: @Test fuer den Runner + main-Methode,
+die PieceDebugFrame.show(board, moves, titel) aufruft (GUI-Sichttest).
+
+----------------------------------------------------------------
+TEIL C - DEIN COMMIT-FAHRPLAN (56 Commits, jede Zeile = 1 Commit)
+----------------------------------------------------------------
+Quoten-Ziel: >= 12 "refactoring: "-Commits, >= 12 Test-Commits.
+
+-- Branch anlegen:  git checkout main && git pull origin main
+                    git checkout -b feature/m2-springer
+
+ 1  feat  8 L-Offsets als Konstante definieren        "feat: define knight jump offsets"
+ 2  feat  getPseudoMoves ueber stepMoves fuellen      "feat: implement knight moves via step helper"
+ 3  TEST  KnightTest anlegen: setUp + Zentrum=8 + main-Methode
+                                                      "add knight test with center move count"
+ 4  TEST  Test Ecke a1 = 2 Zuege                      "add test knight in corner has two moves"
+ 5  TEST  Test Rand = 4 Zuege                         "add test knight at edge has four moves"
+ 6  feat  Beweis Ueberspringen: keine Kollisionspruefung noetig -
+          Springer aus voller Startstellung testbar   "feat: verify knight jumps over pieces"
+ 7  TEST  Test Springer springt ueber Bauernreihe     "add test knight jumps over own pawns"
+ 8  TEST  Test eigenes Ziel blockiert, Gegner schlagbar
+                                                      "add test knight capture and friendly block"
+ 9  REF   "refactoring: name knight offset constant explicitly"
+10  REF   "refactoring: extract symbol selection in knight"
+11  TEST  Test Symbol und Wert (3)                    "add test knight symbol and value"
+12  REF   Test-Code separat!                          "refactoring: extract board factory in knight test"
+13  feat  copyFor inkl. moved-Flag pruefen            "feat: ensure knight copy keeps moved flag"
+14  TEST  Test copyFor unabhaengig vom Original       "add test knight copy is independent"
+15  REF   "refactoring: order knight members by visibility"
+16  TEST  Test Springer kann Schach geben (Koenigsnaehe)
+                                                      "add test knight gives check"
+17  feat  attacksSquare-Verhalten dokumentiert absichern
+                                                      "feat: rely on pseudo moves for knight attacks"
+18  TEST  Test gefesselter Springer hat keine Zuege   "add test pinned knight has no legal moves"
+19  REF   "refactoring: simplify knight constructor javadoc placement"
+20  REF   Test-Code separat!                          "refactoring: group knight tests by scenario"
+21  TEST  Sammel-Check aller Springerregeln           "add knight rules integration test"
+22  doc   Javadoc mit L-Sprung-Skizze                 "document knight movement in javadoc"
+
+-- MERGE #1 (jetzt!):
+    git checkout main && git pull origin main
+    git checkout feature/m2-springer && git merge main
+    git push fork feature/m2-springer && git push origin feature/m2-springer
+    GitLab (Gruppenrepo) -> Merge Requests -> New merge request
+      Quelle: feature/m2-springer  Ziel: main
+      Haken "Squash commits" ENTFERNEN!  -> Teamkollege klickt Merge
+    git checkout main && git pull origin main
+
+-- Branch anlegen:  git checkout -b feature/m2-laeufer
+
+23  feat  4 Diagonal-Richtungen als Konstante         "feat: define bishop diagonal directions"
+24  feat  getPseudoMoves ueber slidingMoves            "feat: implement bishop moves via sliding helper"
+25  TEST  BishopTest anlegen: Zentrum leeres Brett = 13 + main
+                                                      "add bishop test with center move count"
+26  TEST  Test Laeufer stoppt VOR eigener Figur       "add test bishop blocked by own piece"
+27  TEST  Test Laeufer stoppt AUF geschlagenem Gegner "add test bishop capture ends sliding"
+28  feat  Kollisionspruefung nachvollziehen und Randfall Ecke
+                                                      "feat: verify bishop collision at board edge"
+29  TEST  Test Ecke a1 = 7 Zuege                      "add test bishop in corner has seven moves"
+30  REF   "refactoring: name bishop direction constant explicitly"
+31  TEST  Test Laeufer bleibt auf seiner Feldfarbe    "add test bishop stays on same square color"
+32  REF   "refactoring: extract symbol selection in bishop"
+33  TEST  Test Symbol und Wert (3)                    "add test bishop symbol and value"
+34  REF   Test-Code separat!                          "refactoring: extract board factory in bishop test"
+35  feat  copyFor inkl. moved-Flag pruefen            "feat: ensure bishop copy keeps moved flag"
+36  TEST  Test copyFor unabhaengig                    "add test bishop copy is independent"
+37  TEST  Test Fesselung: Laeufer darf Fessellinie nicht verlassen
+                                                      "add test pinned bishop only moves on pin line"
+38  REF   "refactoring: order bishop members by visibility"
+39  TEST  Test Laeufer gibt Schach ueber lange Diagonale
+                                                      "add test bishop gives check on long diagonal"
+40  REF   "refactoring: remove duplicated direction comments"
+41  doc   Javadoc Diagonalbewegung                    "document bishop movement in javadoc"
+42  TEST  Sammel-Check aller Laeuferregeln            "add bishop rules integration test"
+43  REF   Test-Code separat!                          "refactoring: unify assertion messages in bishop test"
+44  feat  Beide Figuren: Grenzwerte gegen Referenz gegentesten
+                                                      "feat: cross check knight and bishop move counts"
+45  TEST  Test Springer+Laeufer zusammen decken Feld ab
+                                                      "add combined coverage test for minor pieces"
+46  REF   "refactoring: align knight and bishop structure"
+47  TEST  Test leeres Brett: Laeufer d4 vs Springer d4 Zugzahlen
+                                                      "add comparison test for minor piece mobility"
+48  feat  Defensive Randbehandlung dokumentiert absichern
+                                                      "feat: harden minor pieces against invalid squares"
+49  TEST  Test ungueltige Position wirft keine Exception
+                                                      "add robustness test for minor pieces"
+50  REF   "refactoring: final naming pass on knight"
+51  REF   "refactoring: final naming pass on bishop"
+52  TEST  Parametrisierter Test: alle 8 Springerziele "add parameterized test for knight targets"
+53  doc   README-Absatz zu deinen Figuren             "document minor pieces in readme section"
+54  TEST  Test Springer im Narrenmatt-Szenario passiv "add knight scenario test from opening"
+55  REF   Test-Code separat!                          "refactoring: group bishop tests by scenario"
+56  TEST  Regressionstest Startstellung: b1/g1 je 2 Zuege
+                                                      "add regression test knight start moves"
+
+-- MERGE #2: exakt wie MERGE #1, nur mit feature/m2-laeufer.
+
+Bilanz: 56 Commits | REF = 15 (27%) | TEST = 26 (46%) | Rest feat/doc. ✓
+Selbstkontrolle am Ende: siehe ARBEITSPLAN.md Abschnitt 7.
